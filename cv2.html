@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile - Anggi</title>
+
+  <!-- Tailwind & libs -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.0/build/three.min.js"></script>
+  <!-- html2pdf.js -->
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+
+  <style>
+    html, body { margin:0; padding:0; overflow-x:hidden; background:black; color:white; font-family:'Inter',sans-serif; }
+    .bg3d { position:fixed; inset:0; z-index:0; pointer-events:none; }
+    .glass { background:rgba(0,0,0,0.6); border:1px solid #064e3b; border-radius:1rem; }
+    .chip { background:#064e3b; color:#10b981; padding:0.25rem 0.6rem; border-radius:999px; font-size:0.8rem; }
+    .btn { background:#064e3b; color:#10b981; padding:0.55rem 0.9rem; border-radius:0.6rem; transition:.2s; border:1px solid #0b7a5d; }
+    .btn:hover { background:#065f46; color:#6ee7b7; }
+    .section-title { color:#34d399; font-weight:700; letter-spacing:.3px; }
+    .lang-btn { border:1px solid #0b7a5d; border-radius:999px; padding:.35rem .6rem; display:flex; align-items:center; gap:.4rem; }
+    .lang-btn.active { background:#065f46; color:#a7f3d0; }
+    .kv { display:grid; grid-template-columns: 18ch 1fr; gap:.25rem 1rem; }
+    body.exporting #site-shell, body.exporting .bg3d { display:none !important; }
+
+    /* ===== CV A4 TEMPLATE (hidden until export) ===== */
+    #cv-id, #cv-en { width:210mm; min-height:297mm; background:white; color:#111; margin:0 auto; display:none; }
+    .cv-page { display:flex; }
+    /* Geser garis ke kanan sedikit: sidebar lebih sempit agar ruang teks luas */
+    .cv-sidebar { width:40%; background:#f0fdf4; border-right:2px solid #10b981; padding:16mm 9mm; box-sizing:border-box; }
+    .cv-main { width:60%; padding:16mm 16mm; box-sizing:border-box; }
+
+    /* Besarkan font utk pas 1 halaman A4 */
+    .cv-name { font-size:22pt; font-weight:800; color:#065f46; line-height:1.15; text-align:left; }
+    .cv-role { font-size:12 pt; color:#0b7a5d; margin-top:3px; text-align:left; }
+    .cv-sec-title { font-size:14pt; font-weight:800; color:#065f46; border-bottom:1.5px solid #10b981; padding-bottom:4px; margin:12px 0 8px; }
+    .cv-list { margin:0; padding-left:16px; font-size:12pt; }
+    .cv-list li { margin-bottom:0px; text-align:justify; }
+    .cv-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 12px;
+}
+
+.cv-contact .contact-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* rata kiri */
+}
+
+.cv-contact .contact-header {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* jarak ikon dan label */
+  margin-bottom: 2px;
+}
+
+.cv-contact .contact-header i {
+  font-size: 14pt;
+  color: #047857;
+}
+
+.cv-contact .contact-header span {
+  font-weight: bold;
+  font-size: 12pt;
+  color: #064e3b;
+}
+
+.cv-contact .contact-item a {
+  font-size: 11pt;
+  color: #065f46;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.cv-contact .contact-item a:hover {
+  text-decoration: underline;
+  color: #059669;
+}
+
+    .cv-avatar { width:100%; max-width:92mm; aspect-ratio:1/1; object-fit:cover; border-radius:10mm; border:2px solid #10b981; margin-bottom:8mm; }
+    .cv-block { margin-bottom:14px; text-align:justify; font-size:12pt; line-height:1.48; }
+    .cv-two-col { display:flex; gap:14px; }
+    .cv-two-col > div { flex:1; }
+
+    /* Print quality */
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  </style>
+</head>
+<body>
+  <!-- Background 3D -->
+  <div class="bg3d"><canvas id="bgCanvas"></canvas></div>
+
+  <!-- ===== Profile Web (visible) ===== -->
+  <div id="site-shell" class="relative z-10">
+    <!-- Topbar -->
+    <header class="flex items-center justify-between px-6 pt-6">
+      <div class="flex items-center gap-3">
+        <span class="chip">Anggi</span>
+        <span class="text-sm text-green-300">Geophysics Student</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-id" class="lang-btn active" onclick="setLang('id')" title="Bahasa Indonesia">🇮🇩 <span class="hidden md:inline">ID</span></button>
+        <button id="btn-en" class="lang-btn" onclick="setLang('en')" title="English">🇬🇧 <span class="hidden md:inline">EN</span></button>
+        <button class="btn" onclick="downloadCV('id')" title="Download CV (ID)"><i data-lucide="file-down" class="w-4 h-4 inline mr-1"></i>CV ID</button>
+        <button class="btn" onclick="downloadCV('en')" title="Download CV (EN)"><i data-lucide="file-down" class="w-4 h-4 inline mr-1"></i>CV EN</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="px-6 mt-6">
+      <div class="glass p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center" data-aos="fade-up">
+        <img src="https://raw.githubusercontent.com/anggianggraini221202/Foto/main/enzy.png" alt="Anggi Profile"
+             class="w-40 h-40 rounded-2xl object-cover ring-2 ring-green-600/60" />
+        <div class="flex-1 text-justify">
+          <h1 class="text-3xl font-extrabold text-green-300 tracking-wide">Anggi Anggraini</h1>
+          <p class="text-green-200/90">Mahasiswa S1 Fisika · Program Studi Geofisika · Universitas Mulawarman</p>
+          <p id="about-text" class="mt-4 leading-relaxed text-gray-200">
+            Mahasiswa S1 Jurusan Fisika, Program Studi Geofisika Universitas Mulawarman. Berpengalaman sebagai asisten dosen praktikum, serta kepanitiaan di bidang IPTEK dan Keuangan dalam organisasi Himpunan Mahasiswa Geofisika dan Ikatan Mahasiswa Fisika. Tertarik pada eksplorasi geosains, pemetaan, pengelolaan administrasi dan keuangan, serta desain digital untuk komunikasi edukatif. Adaptif, kolaboratif, dan terus mengembangkan diri lintas bidang.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a class="btn" href="javascript:void(0)" onclick="downloadCV('id')"><i data-lucide="file-down" class="inline w-4 h-4 mr-1"></i>Download CV (ID)</a>
+            <a class="btn" href="javascript:void(0)" onclick="downloadCV('en')"><i data-lucide="file-down" class="inline w-4 h-4 mr-1"></i>Download CV (EN)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Grid -->
+    <main class="px-6 mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Left column -->
+      <section class="glass p-6" data-aos="fade-up" data-aos-delay="100">
+        <h2 class="section-title text-xl mb-3">🎓 Education</h2>
+        <div class="text-gray-100/90 text-justify leading-relaxed">
+          <p><span class="font-semibold text-green-300">Universitas Mulawarman</span> — S1 Jurusan Fisika, Program Studi Geofisika <span class="text-gray-400">(sedang berjalan)</span></p>
+        </div>
+        <hr class="border-green-900/60 my-5">
+        <h2 class="section-title text-xl mb-3">🧰 Skills</h2>
+        <ul class="list-disc pl-5 space-y-1 text-gray-100/90">
+          <li>Pengolahan data, visualisasi, dan presentasi (Microsoft Word, Excel, PowerPoint)</li>
+          <li>Pemetaan & GIS (ArcGIS)</li>
+          <li>Desain digital (Canva)</li>
+          <li>Dasar pemrograman & analisis (Python)</li>
+          <li>Komunikasi, manajemen waktu, dan kolaborasi</li>
+        </ul>
+        <hr class="border-green-900/60 my-5">
+        <h2 class="section-title text-xl mb-3">📬 Contact</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-gray-100/90">
+          <a class="flex items-center gap-2 hover:text-green-300" href="mailto:anggianggraini221202@gmail.com"><i data-lucide="mail"></i><span>anggianggraini221202@gmail.com</span></a>
+          <a class="flex items-center gap-2 hover:text-green-300" href="https://wa.me/6282296505033" target="_blank" rel="noopener"><i data-lucide="phone"></i><span>+62 822 9650 5033</span></a>
+          <a class="flex items-center gap-2 hover:text-green-300" href="https://www.instagram.com/angginiarggna" target="_blank" rel="noopener"><i data-lucide="instagram"></i><span>@angginiarggna</span></a>
+          <a class="flex items-center gap-2 hover:text-green-300" href="https://www.linkedin.com/in/angginiarggna" target="_blank" rel="noopener"><i data-lucide="linkedin"></i><span>linkedin.com/in/angginiarggna</span></a>
+        </div>
+      </section>
+
+      <!-- Right column -->
+      <section class="glass p-6" data-aos="fade-up" data-aos-delay="150">
+        <h2 class="section-title text-xl mb-3">💼 Experience</h2>
+        <div class="space-y-4 text-gray-100/90">
+          <div class="text-justify">
+            <p class="font-semibold text-green-300">Asisten Dosen Praktikum</p>
+            <p class="text-sm text-gray-400">Laboratorium/Praktikum • Universitas Mulawarman</p>
+            <p class="mt-1">Mendampingi praktikum, menyiapkan materi dan perangkat, serta membantu penilaian dan bimbingan mahasiswa.</p>
+          </div>
+          <div class="text-justify">
+            <p class="font-semibold text-green-300">Kepanitiaan Bidang IPTEK & Keuangan</p>
+            <p class="text-sm text-gray-400">Himpunan Mahasiswa Geofisika (HMGF) & Ikatan Mahasiswa Fisika (IMF)</p>
+            <p class="mt-1">Mengelola administrasi dan keuangan kegiatan, koordinasi tim, serta penyusunan laporan pertanggungjawaban.</p>
+          </div>
+        </div>
+        <hr class="border-green-900/60 my-5">
+        <h2 class="section-title text-xl mb-3">🎯 Hobbies</h2>
+        <ul class="list-disc pl-5 space-y-1 text-gray-100/90">
+          <li>Desain digital (visual edukasi, poster, social media)</li>
+          <li>Belajar hal baru di bidang geosains, data, dan komunikasi</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[95%] md:w-[70%] lg:w-[50%] bg-black/70 text-green-400 flex justify-around items-center py-3 rounded-2xl shadow-lg z-10">
+      <a href="profile.html" class="flex flex-col items-center text-sm hover:text-green-300 transition"><i data-lucide="user"></i><span>Profile</span></a>
+      <a href="projects.html" class="flex flex-col items-center text-sm hover:text-green-300 transition"><i data-lucide="folder"></i><span>Projects</span></a>
+      <a href="index.html#home" class="flex flex-col items-center text-sm hover:text-green-300 transition"><i data-lucide="home"></i><span>Home</span></a>
+      <a href="awards.html" class="flex flex-col items-center text-sm hover:text-green-300 transition"><i data-lucide="award"></i><span>Awards</span></a>
+      <a href="blog.html" class="flex flex-col items-center text-sm hover:text-green-300 transition"><i data-lucide="book-open"></i><span>Blog</span></a>
+    </nav>
+
+    <footer class="bg-black/80 py-6 text-center text-gray-400 border-t border-green-900 mt-8">
+      © 2025 Anggi | Built with <span class="text-green-400">❤</span>
+    </footer>
+  </div>
+
+  <!-- ====== HIDDEN CV TEMPLATES (for PDF) ====== -->
+  <!-- Indonesian CV -->
+  <section id="cv-id">
+    <div class="cv-page">
+      <aside class="cv-sidebar">
+        <img class="cv-avatar" src="https://raw.githubusercontent.com/anggianggraini221202/Foto/main/enzy.png" alt="Foto Anggi"/>
+        <h1 class="cv-name">Anggi Anggraini</h1>
+        <p class="cv-role">Mahasiswa S1 Fisika — Prodi Geofisika<br>Universitas Mulawarman</p>
+        <h3 class="cv-sec-title" style="margin-top:10mm;">Kontak</h3>
+        <div class="cv-contact">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="cv-contact">
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-solid fa-envelope"></i>
+      <span>Email</span>
+    </div>
+    <a href="mailto:anggianggraini221202@gmail.com">anggianggraini221202@gmail.com</a>
+  </div>
+
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-brands fa-whatsapp"></i>
+      <span>WhatsApp</span>
+    </div>
+    <a href="https://wa.me/6282296505033">+62 822 9650 5033</a>
+  </div>
+
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-brands fa-instagram"></i>
+      <span>Instagram</span>
+    </div>
+    <a href="https://www.instagram.com/angginiarggna">@angginiarggna</a>
+  </div>
+
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-brands fa-linkedin"></i>
+      <span>LinkedIn</span>
+    </div>
+    <a href="https://www.linkedin.com/in/angginiarggna">linkedin.com/in/angginiarggna</a>
+  </div>
+</div>
+
+      </aside>
+      <main class="cv-main">
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Tentang Saya</h3>
+          <p>
+            Mahasiswa S1 Jurusan Fisika, Program Studi Geofisika Universitas Mulawarman. Berpengalaman sebagai asisten dosen praktikum, serta kepanitiaan di bidang IPTEK dan Keuangan dalam organisasi Himpunan Mahasiswa Geofisika dan Ikatan Mahasiswa Fisika. Tertarik pada eksplorasi geosains, pemetaan, pengelolaan administrasi dan keuangan, serta desain digital untuk komunikasi edukatif. Adaptif, kolaboratif, dan terus mengembangkan diri lintas bidang.
+          </p>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Pendidikan</h3>
+          <p><strong>Universitas Mulawarman</strong> — S1 Jurusan Fisika, Program Studi Geofisika <span style="color:#555;">(sedang berjalan)</span></p>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Keahlian</h3>
+          <div class="cv-two-col">
+            <ul class="cv-list">
+              <li>Microsoft Word, Excel, PowerPoint</li>
+              <li>ArcGIS (pemetaan & GIS)</li>
+              <li>Canva (desain digital)</li>
+            </ul>
+            <ul class="cv-list">
+              <li>Python (dasar analisis data)</li>
+              <li>Komunikasi & kolaborasi</li>
+              <li>Manajemen waktu</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Pengalaman</h3>
+        <ul class="cv-list">
+            <li><strong>Asisten Dosen Praktikum</strong> — Universitas Mulawarman<br><span style="color:#555;">Pendampingan praktikum, persiapan materi & perangkat, serta bimbingan penilaian.</span></li>
+            <li><strong>Kepanitiaan Bidang IPTEK & Keuangan</strong> — HMG & IMFI<br><span style="color:#555;">Administrasi & keuangan kegiatan, koordinasi tim, dan LPJ.</span></li>
+          </ul>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Hobi</h3>
+          <ul class="cv-list">
+            <li>Desain digital (visual edukasi, poster, media sosial)</li>
+            <li>Belajar hal baru di geosains, data, & komunikasi</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- English CV -->
+  <section id="cv-en">
+    <div class="cv-page">
+      <aside class="cv-sidebar">
+        <img class="cv-avatar" src="https://raw.githubusercontent.com/anggianggraini221202/Foto/main/enzy.png" alt="Anggi Photo"/>
+        <h1 class="cv-name">Anggi Anggraini</h1>
+        <p class="cv-role">B.Sc. Physics Student — Geophysics Program<br>Mulawarman University</p>
+
+        <h3 class="cv-sec-title" style="margin-top:10mm;">Contact</h3>
+        <div class="cv-contact">
+          <!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="cv-contact">
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-solid fa-envelope"></i>
+      <span>Email</span>
+    </div>
+    <a href="mailto:anggianggraini221202@gmail.com">anggianggraini221202@gmail.com</a>
+  </div>
+
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-brands fa-whatsapp"></i>
+      <span>WhatsApp</span>
+    </div>
+    <a href="https://wa.me/6282296505033">+62 822 9650 5033</a>
+  </div>
+
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-brands fa-instagram"></i>
+      <span>Instagram</span>
+    </div>
+    <a href="https://www.instagram.com/angginiarggna">@angginiarggna</a>
+  </div>
+
+  <div class="contact-item">
+    <div class="contact-header">
+      <i class="fa-brands fa-linkedin"></i>
+      <span>LinkedIn</span>
+    </div>
+    <a href="https://www.linkedin.com/in/angginiarggna">linkedin.com/in/angginiarggna</a>
+  </div>
+</div>
+      </aside>
+
+      <main class="cv-main">
+        <section class="cv-block">
+          <h3 class="cv-sec-title">About Me</h3>
+          <p>
+            Undergraduate student in Physics (Geophysics Program) at Mulawarman University. Experienced as a laboratory teaching assistant and committee member in Science & Technology and Finance divisions at the Geophysics Student Association and Physics Student Association. Interested in geoscience exploration, mapping, administration & financial management, and digital design for educational communication. Adaptive, collaborative, and continuously developing across disciplines.
+          </p>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Education</h3>
+          <p><strong>Mulawarman University</strong> — B.Sc. in Physics, Geophysics Program <span style="color:#555;">(in progress)</span></p>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Skills</h3>
+          <div class="cv-two-col">
+            <ul class="cv-list">
+              <li>Microsoft Word, Excel, PowerPoint</li>
+              <li>ArcGIS (mapping & GIS)</li>
+              <li>Canva (digital design)</li>
+            </ul>
+            <ul class="cv-list">
+              <li>Python (basic data analysis)</li>
+              <li>Communication & collaboration</li>
+              <li>Time management</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Experience</h3>
+          <ul class="cv-list">
+            <li><strong>Laboratory Teaching Assistant</strong> — Mulawarman University<br><span style="color:#555;">Supported lab sessions, prepared materials & equipment, and assisted assessments.</span></li>
+            <li><strong>Committee — Science & Technology and Finance</strong> — HMGF & IMF<br><span style="color:#555;">Activity administration & finance, team coordination, and reporting.</span></li>
+          </ul>
+        </section>
+
+        <section class="cv-block">
+          <h3 class="cv-sec-title">Hobbies</h3>
+          <ul class="cv-list">
+            <li>Digital design (educational visuals, posters, social media)</li>
+            <li>Lifelong learning in geoscience, data, and communication</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- ===== Scripts ===== -->
+  <script>
+    AOS.init({ duration: 800, once: true });
+    lucide.createIcons();
+
+    const aboutID = "Mahasiswa S1 Jurusan Fisika, Program Studi Geofisika Universitas Mulawarman. Berpengalaman sebagai asisten dosen praktikum, serta kepanitiaan di bidang IPTEK dan Keuangan dalam organisasi Himpunan Mahasiswa Geofisika dan Ikatan Mahasiswa Fisika. Tertarik pada eksplorasi geosains, pemetaan, pengelolaan administrasi dan keuangan, serta desain digital untuk komunikasi edukatif. Adaptif, kolaboratif, dan terus mengembangkan diri lintas bidang.";
+    const aboutEN = "Undergraduate student in Physics (Geophysics Program) at Mulawarman University. Experienced as a laboratory teaching assistant and committee member in Science & Technology and Finance divisions at the Geophysics Student Association and Physics Student Association. Interested in geoscience exploration, mapping, administration & financial management, and digital design for educational communication. Adaptive, collaborative, and continuously developing across disciplines.";
+
+    function setLang(lang){
+      const btnID = document.getElementById('btn-id');
+      const btnEN = document.getElementById('btn-en');
+      const about = document.getElementById('about-text');
+      if(lang==='id'){
+        btnID.classList.add('active'); btnEN.classList.remove('active');
+        document.documentElement.lang = 'id';
+        about.textContent = aboutID;
+      }else{
+        btnEN.classList.add('active'); btnID.classList.remove('active');
+        document.documentElement.lang = 'en';
+        about.textContent = aboutEN;
+      }
+    }
+
+    // Download CV via html2pdf (A4)
+    function downloadCV(lang){
+      const target = document.getElementById(lang==='id' ? 'cv-id' : 'cv-en');
+      target.style.display = 'block';
+      document.body.classList.add('exporting');
+
+      const opt = {
+        margin:       [0,0],
+        filename:     `Anggi_Anggraini_CV_${lang.toUpperCase()}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak:    { mode: ['css', 'legacy'] }
+      };
+
+      html2pdf().set(opt).from(target).save().then(()=>{
+        target.style.display = 'none';
+        document.body.classList.remove('exporting');
+      }).catch(()=>{
+        target.style.display = 'none';
+        document.body.classList.remove('exporting');
+      });
+    }
+
+    // Background 3D (globe + wireframe + stars)
+    const canvasBG = document.getElementById('bgCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvasBG, antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.z = 3.5;
+
+    const globe = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 96, 96),
+      new THREE.MeshPhongMaterial({ color:0x00ff66, shininess:40, emissive:0x003311, emissiveIntensity:0.6 })
+    );
+    scene.add(globe);
+
+    const grid = new THREE.LineSegments(
+      new THREE.WireframeGeometry(new THREE.SphereGeometry(1.01, 24, 12)),
+      new THREE.LineBasicMaterial({ color:0x22ff88, opacity:0.2, transparent:true })
+    );
+    scene.add(grid);
+
+    const stars = new THREE.Points(
+      new THREE.BufferGeometry().setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(Array.from({length: 2000*3}, () => (Math.random()-0.5) * 20), 3)
+      ),
+      new THREE.PointsMaterial({ size:0.02, transparent:true })
+    );
+    scene.add(stars);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const dir = new THREE.DirectionalLight(0x22ff88, 1);
+    dir.position.set(5, 3, 2);
+    scene.add(dir);
+
+    (function animateBG(){
+      requestAnimationFrame(animateBG);
+      globe.rotation.y += 0.002;
+      grid.rotation.y += 0.001;
+      stars.rotation.y += 0.0005;
+      renderer.render(scene, camera);
+    })();
+
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>profile</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile - Anggi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body, html { margin:0; padding:0; background:#000; color:#fff; font-family:'Inter',sans-serif; overflow-x:hidden; }
+    .background-3d { position:fixed; inset:0; z-index:0; pointer-events:none; }
+    .profile-pic { width:280px; height:340px; object-fit:cover; border-radius:20%; border:6px solid #10b981; }
+    @media (max-width:1024px){ .profile-pic { width:220px; height:270px; border-width:5px; } }
+    @media (max-width:640px){ .profile-pic { width:180px; height:220px; border-width:4px; } }
+    .translate-btn { background:#064e3b; color:#10b981; padding:0.4rem 1rem; border-radius:0.5rem; cursor:pointer; font-size:0.9rem; position:fixed; top:1rem; right:1rem; z-index:50; display:flex; align-items:center; gap:0.4rem; }
+    .translate-btn img { width:20px; height:14px; border-radius:2px; }
+    .web-card { background:rgba(0,0,0,0.7); border:1px solid #064e3b; border-radius:0.75rem; overflow:hidden; transition:0.3s; }
+    .web-card:hover { border-color:#10b981; transform:translateY(-3px); }
+    .web-preview { width:100%; height:80vh; border:0; }
+    @media (max-width:768px){ .web-preview { height:65vh; } }
+    .open-btn { display:block; background:#064e3b; color:#10b981; padding:0.75rem; text-align:center; font-weight:600; font-size:1rem; }
+    .open-btn:hover { background:#065f46; color:#34d399; }
+  </style>
+</head>
+<body>
+  <!-- Background 3D -->
+  <div class="background-3d"><canvas id="bgCanvas"></canvas></div>
+
+  <!-- Language Toggle -->
+  <button class="translate-btn" onclick="toggleLanguage()">
+    <img id="flagIcon" src="https://flagcdn.com/w20/id.png" alt="Flag">
+    <span id="langLabel">ID</span>
+  </button>
+
+  <!-- Content -->
+  <section class="relative z-10 min-h-screen py-20 px-6 max-w-6xl mx-auto text-center">
+    <div data-aos="fade-down">
+      <img src="https://raw.githubusercontent.com/anggianggraini221202/Foto/main/zy.jpg" alt="Anggi" class="profile-pic mx-auto mb-4">
+      <h1 class="text-3xl md:text-5xl font-bold text-green-400">Anggi Anggraini</h1>
+      <p class="text-gray-300 lang-id text-lg md:text-xl">Mahasiswa S1 · Jurusan Fisika · Prodi Geofisika — Universitas Mulawarman</p>
+      <p class="text-gray-300 hidden lang-en text-lg md:text-xl">Undergraduate Student · Physics Department · Geophysics Program — Mulawarman University</p>
+    </div>
+
+    <!-- Website Previews -->
+    <div class="mt-14 grid gap-10 lg:grid-cols-2" data-aos="fade-up">
+      <div class="web-card flex flex-col">
+        <h2 class="text-2xl font-semibold text-green-400 mb-2 p-3">
+          <span class="lang-id">Curriculum Vitae 1</span>
+          <span class="lang-en hidden">Curriculum Vitae 1</span>
+        </h2>
+        <iframe src="cv1.html" class="web-preview"></iframe>
+        <a href="cv1.html" target="_blank" class="open-btn">
+          <span class="lang-id">Buka CV</span>
+          <span class="lang-en hidden">Open CV</span>
+        </a>
+      </div>
+      <div class="web-card flex flex-col">
+        <h2 class="text-2xl font-semibold text-green-400 mb-2 p-3">
+          <span class="lang-id">Curriculum Vitae 2</span>
+          <span class="lang-en hidden">Curriculum Vitae 2</span>
+        </h2>
+        <iframe src="cv2.html" class="web-preview"></iframe>
+        <a href="cv2.html" target="_blank" class="open-btn">
+          <span class="lang-id">Buka CV</span>
+          <span class="lang-en hidden">Open CV</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="relative z-10 bg-black/80 py-6 text-center text-gray-400 border-t border-green-900">
+    <span class="lang-id">© 2025 Anggi | Dibuat dengan</span>
+    <span class="lang-en hidden">© 2025 Anggi | Built with</span>
+    <span class="text-green-400"> ❤</span>
+  </footer>
+
+  <!-- Bottom Navigation -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[95%] md:w-[70%] lg:w-[50%] bg-black/70 text-green-400 flex justify-around items-center py-3 rounded-2xl shadow-lg z-50">
+    <a href="profile.html" class="flex flex-col items-center text-sm hover:text-green-300 transition">
+      <i data-lucide="user"></i>
+      <span class="lang-id">Profil</span>
+      <span class="lang-en hidden">Profile</span>
+    </a>
+    <a href="projects.html" class="flex flex-col items-center text-sm hover:text-green-300 transition">
+      <i data-lucide="folder"></i>
+      <span class="lang-id">Proyek</span>
+      <span class="lang-en hidden">Projects</span>
+    </a>
+    <a href="index.html#home" class="flex flex-col items-center text-sm hover:text-green-300 transition">
+      <i data-lucide="home"></i>
+      <span class="lang-id">Beranda</span>
+      <span class="lang-en hidden">Home</span>
+    </a>
+    <a href="awards.html" class="flex flex-col items-center text-sm hover:text-green-300 transition">
+      <i data-lucide="award"></i>
+      <span class="lang-id">Penghargaan</span>
+      <span class="lang-en hidden">Awards</span>
+    </a>
+    <a href="blog.html" class="flex flex-col items-center text-sm hover:text-green-300 transition">
+      <i data-lucide="book-open"></i>
+      <span class="lang-id">Blog</span>
+      <span class="lang-en hidden">Blog</span>
+    </a>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.0/build/three.min.js"></script>
+  <script> AOS.init({ duration: 1000, once: true }); lucide.createIcons(); </script>
+  <script>
+    // 3D background
+    const canvasBG = document.getElementById('bgCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvasBG, antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, .1, 1000);
+    camera.position.z = 3.5;
+
+    const globe = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 96, 96),
+      new THREE.MeshPhongMaterial({ color:0x00ff66, shininess:40, emissive:0x003311, emissiveIntensity:.6 })
+    );
+    scene.add(globe);
+
+    const grid = new THREE.LineSegments(
+      new THREE.WireframeGeometry(new THREE.SphereGeometry(1.01, 24, 12)),
+      new THREE.LineBasicMaterial({ color:0x22ff88, opacity:.2, transparent:true })
+    );
+    scene.add(grid);
+
+    const stars = new THREE.Points(
+      new THREE.BufferGeometry().setAttribute('position',
+        new THREE.Float32BufferAttribute(Array.from({length:2000*3},()=> (Math.random()-.5)*20),3)),
+      new THREE.PointsMaterial({ color:0xffffff, size:.02, transparent:true })
+    );
+    scene.add(stars);
+
+    scene.add(new THREE.AmbientLight(0xffffff,.5));
+    const dir = new THREE.DirectionalLight(0x22ff88,1); dir.position.set(5,3,2); scene.add(dir);
+
+    (function animate(){ requestAnimationFrame(animate);
+      globe.rotation.y += .002; grid.rotation.y += .001; stars.rotation.y += .0005;
+      renderer.render(scene,camera);
+    })();
+
+    window.addEventListener('resize', ()=>{
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+
+    // Language toggle
+    let isEnglish = false;
+    function toggleLanguage(){
+      isEnglish = !isEnglish;
+      document.querySelectorAll('.lang-id').forEach(el=>el.classList.toggle('hidden', isEnglish));
+      document.querySelectorAll('.lang-en').forEach(el=>el.classList.toggle('hidden', !isEnglish));
+      const flagIcon = document.getElementById('flagIcon');
+      const langLabel = document.getElementById('langLabel');
+      if(isEnglish){ flagIcon.src="https://flagcdn.com/w20/gb.png"; langLabel.textContent="EN"; }
+      else { flagIcon.src="https://flagcdn.com/w20/id.png"; langLabel.textContent="ID"; }
+    }
+  </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
